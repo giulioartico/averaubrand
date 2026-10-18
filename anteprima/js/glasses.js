@@ -312,7 +312,7 @@ export function createGlasses() {
     color: '#dcd9d2', metalness: 1, roughness: 0.22, transparent: true,
   });
   const lineMat = new THREE.LineBasicMaterial({
-    color: '#e0a65c', transparent: true, opacity: 0, depthWrite: false,
+    color: '#e9e4d9', transparent: true, opacity: 0, depthWrite: false,
   });
 
   const model = new THREE.Group();
@@ -522,7 +522,7 @@ export async function createGlassesFromGLB(url) {
     clearcoatRoughness: 0.02, transparent: true, opacity: 0.9,
     side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.6,
   });
-  const lineMat = new THREE.LineBasicMaterial({ color: '#e0a65c', transparent: true, opacity: 0, depthWrite: false });
+  const lineMat = new THREE.LineBasicMaterial({ color: '#e9e4d9', transparent: true, opacity: 0, depthWrite: false });
 
   const acetates = [];
   const lensMeshes = [];

@@ -50,15 +50,17 @@ GitHub Pages è gratuito ma **non è pensato per un negozio online** (carrello e
 | Foto vere dei modelli | in `index.html`, sull'`<article class="card">` aggiungi `data-photo="images/avana.jpg"`. Senza foto la scheda mostra il render 3D generato in automatico |
 | Colori degli occhiali 3D e delle lenti | `js/glasses.js`, oggetto `COLORWAYS` (Avana usa la texture del modello, le altre un colore pieno) |
 | Pose degli occhiali per ogni sezione | `js/main.js`, funzione `measure()` (valori `rotX`, `rotY`, `explode`, `fold`, `zoom`) |
-| Palette e caratteri del sito | `css/style.css`, inizio file (`:root`) |
+| Palette del marchio (4 colori) | `css/style.css`, inizio file (`:root`) e `js/main.js`, oggetto `COLORS` (i colori di sfondo che cambiano scorrendo) |
+| Logo e asterisco | `images/averau-logo.svg`, `images/averau-asterisco.svg` (vettoriali, prendono il colore del testo); favicon in `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` |
 | Dati legali (ragione sociale, P. IVA) | `index.html`, nel footer: sono obbligatori per un sito aziendale in Italia |
 
 ### Il modello 3D
 
-Gli occhiali sono il vostro modello Blender `occhiali_dark_havana.blend`, convertito in `models/averau.glb` (circa 680 KB):
+Gli occhiali sono il vostro modello Blender `occhiali_dark_havana_v3.blend`, convertito in `models/averau.glb` (circa 840 KB):
 
 - il tartarugato procedurale di Blender è stato "cotto" in texture, perché il browser non legge i materiali procedurali;
 - frontale, aste e lenti sono pezzi separati (`frame`, `temple_l`, `temple_r`, `lens_l`, `lens_r`) e le aste ruotano sulla cerniera: così funzionano l'esploso e la chiusura delle aste;
+- il v3 aggiunge nasello e anime metalliche nelle aste: il nasello entra nel frontale (stessa texture), le anime nelle aste; le scritte incise (`Marcatura_*`) non sono esportate perché alte meno di 2 mm;
 - la variante Ocra usa le texture in `models/textures/`, cotte dallo stesso materiale con colori miele.
 
 Se modificate il modello in Blender, rigenerate il file con lo script incluso (serve Blender 4.2 o successivo):
@@ -91,3 +93,17 @@ poi apri `http://localhost:8000`.
 - I caratteri (Cormorant Garamond e Jost, licenza OFL) sono in `fonts/`, non caricati da Google: nessun dato dei visitatori passa a terzi e non serve un banner cookie finché non aggiungete strumenti di statistica o pixel pubblicitari.
 - Se il telefono non supporta il 3D compare un disegno statico degli occhiali; con "riduci movimento" attivo nel sistema, le animazioni automatiche si fermano.
 - Il colore della barra del browser su Android segue la sezione in cui ci si trova.
+
+---
+
+## Palette del marchio
+
+| Nome | Codice | Uso |
+|---|---|---|
+| Notte | `#14263F` | sfondo principale (hero, collezione, contatti, footer) |
+| Genziana | `#1F4A73` | blu medio: sezione "the Artisan", colore del logo su fondo chiaro |
+| Braies | `#2F8A9B` | accento: linee, numeri, asterischi, bottone al passaggio del mouse |
+| Dolomia | `#E9E4D9` | sfondo chiaro (vision), testo su fondo scuro, logo su fondo scuro |
+
+Braies su Genziana ha poco contrasto (2,3:1): per questo, nella sezione "the Artisan", l'accento diventa Dolomia (lo cambia in automatico `COLORS.genziana.accent` in `js/main.js`).
+Per Illustrator: documento in modalità RGB, profilo sRGB, e il file `averau-colori.ase` per i campioni.

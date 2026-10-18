@@ -2,14 +2,15 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <!-- Versione di prova: da togliere quando il sito va in home -->
   <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Averau® — Occhiali da sole fatti a mano in Cadore</title>
   <meta name="description" content="Averau disegna e realizza occhiali da sole in acetato, fatti interamente a mano da artigiani del Cadore, ai piedi del monte Averau.">
-  <meta name="theme-color" content="#10201f">
+  <meta name="theme-color" content="#14263f">
   <link rel="canonical" href="https://averaubrand.com/">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="Averau® — more than just a pair of glasses.">
@@ -29,7 +30,7 @@
     "@type": "Organization",
     "name": "Averau",
     "url": "https://averaubrand.com/",
-    "logo": "https://averaubrand.com/favicon.svg",
+    "logo": "https://averaubrand.com/apple-touch-icon.png",
     "foundingDate": "2020",
     "sameAs": ["https://www.instagram.com/averaubrand/"]
   }
@@ -40,7 +41,7 @@
   <div class="grain" aria-hidden="true"></div>
 
   <header class="bar" id="bar">
-    <a class="wordmark" href="#home" aria-label="Averau, torna all'inizio">Averau<sup>®</sup></a>
+    <a class="wordmark" href="#home" aria-label="Averau, torna all'inizio"><span class="logo" aria-hidden="true"></span></a>
     <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
     <div class="progress" aria-hidden="true"><span id="progress"></span></div>
   </header>
@@ -213,7 +214,7 @@
   </main>
 
   <footer class="footer">
-    <p class="footer-mark">Averau<sup>®</sup></p>
+    <div class="footer-mark" role="img" aria-label="Averau"><span class="logo"></span></div>
     <p>Fatti a mano in Cadore, Dolomiti.</p>
     <p><a href="https://www.instagram.com/averaubrand/" rel="noopener" target="_blank">Instagram @averaubrand</a></p>
     <!-- Dati legali obbligatori: inserisci ragione sociale e Partita IVA -->

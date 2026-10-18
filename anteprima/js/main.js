@@ -79,12 +79,14 @@ const stepBar = $('#step-bar');
 const stage = $('#artisan-stage');
 const progress = $('#progress');
 
+// i 4 colori del marchio: Notte #14263f, Genziana #1f4a73, Braies #2f8a9b, Dolomia #e9e4d9
+// `accent` è il colore di righe, numeri e dettagli: Braies, tranne sul blu medio dove non avrebbe contrasto
 const COLORS = {
-  pino: { bg: [16, 32, 31], fg: [236, 233, 226] },
-  neve: { bg: [231, 235, 232], fg: [22, 32, 31] },
-  avana: { bg: [38, 21, 11], fg: [236, 233, 226] },
+  notte: { bg: [20, 38, 63], fg: [233, 228, 217], accent: [47, 138, 155] },
+  dolomia: { bg: [233, 228, 217], fg: [20, 38, 63], accent: [47, 138, 155] },
+  genziana: { bg: [31, 74, 115], fg: [233, 228, 217], accent: [233, 228, 217] },
 };
-const THEME = { pino: '#10201f', neve: '#e7ebe8', avana: '#26150b' };
+const THEME = { notte: '#14263f', dolomia: '#e9e4d9', genziana: '#1f4a73' };
 
 let L = null; // layout corrente
 
@@ -153,13 +155,13 @@ function measure() {
   }
 
   const bgAnchors = [
-    { at: 0, c: 'pino' },
-    { at: visionTop - vh * 0.6, c: 'pino' },
-    { at: visionTop - vh * 0.25, c: 'neve' },
-    { at: livingTop, c: 'neve' },
-    { at: livingBottom - vh * 0.6, c: 'avana' },
-    { at: collectionTop - vh * 0.55, c: 'avana' },
-    { at: collectionTop - vh * 0.2, c: 'pino' },
+    { at: 0, c: 'notte' },
+    { at: visionTop - vh * 0.6, c: 'notte' },
+    { at: visionTop - vh * 0.25, c: 'dolomia' },
+    { at: livingTop, c: 'dolomia' },
+    { at: livingBottom - vh * 0.6, c: 'genziana' },
+    { at: collectionTop - vh * 0.55, c: 'genziana' },
+    { at: collectionTop - vh * 0.2, c: 'notte' },
   ];
 
   L = {
@@ -207,7 +209,7 @@ function sampleBg(s) {
   const t = b === a ? 0 : clamp((s - a.at) / (b.at - a.at));
   const ca = COLORS[a.c], cb = COLORS[b.c];
   const mix = (x, y) => x.map((v, j) => Math.round(lerp(v, y[j], t)));
-  return { bg: mix(ca.bg, cb.bg), fg: mix(ca.fg, cb.fg), name: t < 0.5 ? a.c : b.c };
+  return { bg: mix(ca.bg, cb.bg), fg: mix(ca.fg, cb.fg), accent: mix(ca.accent, cb.accent), name: t < 0.5 ? a.c : b.c };
 }
 
 /* ================= Aggiornamenti legati allo scroll ================= */
@@ -222,6 +224,7 @@ function updatePage(s) {
   if (bg !== lastBg) {
     root.style.setProperty('--bg', bg);
     root.style.setProperty('--fg', `rgb(${c.fg.join(',')})`);
+    root.style.setProperty('--accent', `rgb(${c.accent.join(',')})`);
     lastBg = bg;
   }
   if (c.name !== lastTheme) { themeMeta.content = THEME[c.name]; lastTheme = c.name; }
@@ -271,11 +274,11 @@ async function init3D() {
   scene.environmentIntensity = 0.75;
 
   // luce calda dell'ora dorata + controluce freddo dell'acqua
-  const key = new THREE.DirectionalLight('#ffc78a', 2.4);
+  const key = new THREE.DirectionalLight('#fff0dc', 2.4);
   key.position.set(-3, 3.5, 5);
-  const rim = new THREE.DirectionalLight('#8fd0e0', 2.2);
+  const rim = new THREE.DirectionalLight('#5fb5c6', 2.4);
   rim.position.set(4, 1.5, -4);
-  const fill = new THREE.HemisphereLight('#dfe9e6', '#2a160c', 0.55);
+  const fill = new THREE.HemisphereLight('#e9e4d9', '#14263f', 0.6);
   scene.add(key, rim, fill);
 
   const glasses = await makeGlasses();
@@ -404,11 +407,11 @@ async function renderCardImages() {
   const pmrem = new THREE.PMREMGenerator(r);
   scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.8;
-  const key = new THREE.DirectionalLight('#ffc78a', 2.4);
+  const key = new THREE.DirectionalLight('#fff0dc', 2.4);
   key.position.set(-3, 3.5, 5);
-  const rim = new THREE.DirectionalLight('#8fd0e0', 2);
+  const rim = new THREE.DirectionalLight('#5fb5c6', 2.2);
   rim.position.set(4, 1.5, -4);
-  scene.add(key, rim, new THREE.HemisphereLight('#dfe9e6', '#2a160c', 0.5));
+  scene.add(key, rim, new THREE.HemisphereLight('#e9e4d9', '#14263f', 0.55));
   const camera = new THREE.PerspectiveCamera(26, w / h, 0.1, 50);
   camera.position.set(0, 0.25, 6);
   camera.lookAt(0, 0, 0);

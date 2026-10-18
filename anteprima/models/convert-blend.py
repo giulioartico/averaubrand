@@ -12,7 +12,7 @@ bpy.ops.wm.open_mainfile(filepath=src, load_ui=False)
 sc = bpy.context.scene
 vl = bpy.context.view_layer
 
-for name in ['Fondale', 'Camera']:
+for name in ['Fondale', 'Camera', 'Marcatura_dx', 'Marcatura_sx']:
     o = bpy.data.objects.get(name)
     if o: bpy.data.objects.remove(o, do_unlink=True)
 
@@ -20,6 +20,13 @@ def only(obj):
     for o in vl.objects: o.select_set(False)
     obj.select_set(True); vl.objects.active = obj
 
+# v3: i naselli (acetato) entrano nel frontale prima di UV e bake
+for o in vl.objects: o.select_set(False)
+for n in ['Nasello_dx', 'Nasello_sx']:
+    if n in bpy.data.objects: bpy.data.objects[n].select_set(True)
+vl.objects.active = bpy.data.objects['Frontale']
+bpy.data.objects['Frontale'].select_set(True)
+bpy.ops.object.join()
 ACETATE = ['Frontale', 'Asta_dx', 'Asta_sx']
 # --- UV ---
 for n in ACETATE:
@@ -120,7 +127,7 @@ slot = bpy.data.materials['Fessura']
 # --- alleggerisce lenti e minuteria (prima dei modificatori) ---
 for o in vl.objects:
     if o.type != 'MESH': continue
-    ratio = 0.14 if o.name.startswith('Lente') else 0.3 if o.name.startswith(('Chiodino', 'Ribattino')) else None
+    ratio = 0.04 if o.name.startswith('Lente') else 0.3 if o.name.startswith(('Chiodino', 'Ribattino', 'Anima')) else None
     if ratio:
         d = o.modifiers.new('Dec', 'DECIMATE'); d.ratio = ratio
         o.modifiers.move(len(o.modifiers) - 1, 0)
@@ -161,7 +168,7 @@ groups = {}
 mesh_names = [o.name for o in meshes]
 for side in ['dx', 'sx']:
     h = hinge(side)
-    temple = ([f'Asta_{side}', f'Aletta_asta_{side}', f'Placca_asta_{side}', f'Nocca_{side}_1'] +
+    temple = ([f'Asta_{side}', f'Aletta_asta_{side}', f'Placca_asta_{side}', f'Nocca_{side}_1', f'Anima_{side}'] +
               [n for n in mesh_names if n.startswith(f'Chiodino_asta_{side}') or n.startswith(f'Ribattino_int_{side}')])
     tname = 'temple_l' if h.x < 0 else 'temple_r'
     groups[tname] = join(tname, temple, pivot=h)
