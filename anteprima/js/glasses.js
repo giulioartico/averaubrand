@@ -22,8 +22,8 @@ export const COLORWAYS = {
     texture: 'tortoise', // modello di riserva
     glb: 'baked',        // texture del file Blender (dark havana)
     color: '#ffffff',
-    roughness: 0.22,
-    clearcoat: 1,
+    roughness: 0.4,
+    clearcoat: 0.3,
     opacity: 1,
     lens: ['#0c1710', '#4a6650'],
     swatch: '#4a2a12',
@@ -32,8 +32,8 @@ export const COLORWAYS = {
     label: 'Pece',
     texture: null,
     color: '#0b0b0b',
-    roughness: 0.18,
-    clearcoat: 1,
+    roughness: 0.28,
+    clearcoat: 0.55,
     opacity: 1,
     lens: ['#0e1111', '#4b5150'],
     swatch: '#121212',
@@ -43,8 +43,8 @@ export const COLORWAYS = {
     texture: 'honey',
     glb: 'ocra',         // models/textures/ocra_*.jpg
     color: '#ffffff',
-    roughness: 0.16,
-    clearcoat: 1,
+    roughness: 0.3,
+    clearcoat: 0.4,
     opacity: 0.9,
     lens: ['#3a2312', '#a8743e'],
     swatch: '#c48a35',
@@ -53,8 +53,8 @@ export const COLORWAYS = {
     label: 'Aria',
     texture: null,
     color: '#d7ddda',
-    roughness: 0.06,
-    clearcoat: 1,
+    roughness: 0.16,
+    clearcoat: 0.6,
     opacity: 0.42,
     lens: ['#18241c', '#5b6f57'],
     swatch: '#c9d1ce',
@@ -301,15 +301,15 @@ function getTexture(name) {
 export function createGlasses() {
   const acetate = new THREE.MeshPhysicalMaterial({
     color: '#ffffff', roughness: 0.25, metalness: 0, clearcoat: 1,
-    clearcoatRoughness: 0.06, transparent: true,
+    clearcoatRoughness: 0.3, transparent: true,
   });
   const lensMat = new THREE.MeshPhysicalMaterial({
-    vertexColors: true, roughness: 0.04, metalness: 0.05, clearcoat: 1,
-    clearcoatRoughness: 0.02, transparent: true, opacity: 0.9,
-    side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.6,
+    vertexColors: true, roughness: 0.1, metalness: 0.05, clearcoat: 0.6,
+    clearcoatRoughness: 0.12, transparent: true, opacity: 0.9,
+    side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.1,
   });
   const metal = new THREE.MeshStandardMaterial({
-    color: '#dcd9d2', metalness: 1, roughness: 0.22, transparent: true,
+    color: '#dcd9d2', metalness: 1, roughness: 0.3, transparent: true,
   });
   const lineMat = new THREE.LineBasicMaterial({
     color: '#e9e4d9', transparent: true, opacity: 0, depthWrite: false,
@@ -440,8 +440,8 @@ export function createGlasses() {
     acetate.depthWrite = solid > 0.6;
     metal.opacity = solid;
     lensMat.opacity = 0.9 * lensVis * solid;
-    lensMat.envMapIntensity = 1.6 * lensVis * solid;
-    lensMat.clearcoat = lensVis * solid;
+    lensMat.envMapIntensity = 1.1 * lensVis * solid;
+    lensMat.clearcoat = 0.6 * lensVis * solid;
     lineMat.opacity = drawAmt;
     const showLens = lensVis * solid > 0.01;
     lenses.forEach((l) => { l.visible = showLens; });
@@ -515,12 +515,12 @@ export async function createGlassesFromGLB(url) {
   if (!parts.frame) throw new Error('Nel modello manca il nodo "frame"');
   const partOf = (o) => { while (o && !NAMES.includes(o.name)) o = o.parent; return o ? o.name : 'frame'; };
 
-  const metal = new THREE.MeshStandardMaterial({ color: '#dcd9d2', metalness: 1, roughness: 0.2, transparent: true });
+  const metal = new THREE.MeshStandardMaterial({ color: '#dcd9d2', metalness: 1, roughness: 0.3, transparent: true });
   const slotMat = new THREE.MeshStandardMaterial({ color: '#121212', metalness: 1, roughness: 0.5, transparent: true });
   const lensMat = new THREE.MeshPhysicalMaterial({
-    vertexColors: true, roughness: 0.04, metalness: 0.05, clearcoat: 1,
-    clearcoatRoughness: 0.02, transparent: true, opacity: 0.9,
-    side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.6,
+    vertexColors: true, roughness: 0.1, metalness: 0.05, clearcoat: 0.6,
+    clearcoatRoughness: 0.12, transparent: true, opacity: 0.9,
+    side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.1,
   });
   const lineMat = new THREE.LineBasicMaterial({ color: '#e9e4d9', transparent: true, opacity: 0, depthWrite: false });
 
@@ -532,7 +532,7 @@ export async function createGlassesFromGLB(url) {
     const name = (o.material?.name || '').toLowerCase();
     if (name.startsWith('acetate')) {
       const mat = new THREE.MeshPhysicalMaterial({
-        map: o.material.map, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.06, transparent: true,
+        map: o.material.map, roughness: 0.4, clearcoat: 0.3, clearcoatRoughness: 0.3, transparent: true,
       });
       acetates.push({ mat, part: partOf(o), baked: o.material.map });
       o.material = mat;
@@ -545,6 +545,23 @@ export async function createGlassesFromGLB(url) {
       const gy = new Float32Array(pos.count);
       for (let i = 0; i < pos.count; i++) gy[i] = (pos.getY(i) - ymin) / (ymax - ymin || 1);
       o.geometry.setAttribute('gy', new THREE.BufferAttribute(gy, 1));
+      // normali pulite: la lente è una calotta morbida, così il riflesso è una fascia sfumata
+      // e non il ventaglio di triangoli lasciato dalla semplificazione della mesh
+      const nrm = o.geometry.attributes.normal;
+      if (nrm) {
+        let xmin = Infinity, xmax = -Infinity;
+        for (let i = 0; i < pos.count; i++) { xmin = Math.min(xmin, pos.getX(i)); xmax = Math.max(xmax, pos.getX(i)); }
+        const cx = (xmin + xmax) / 2, cy = (ymin + ymax) / 2, k = 9 * ((xmax - xmin) / 0.055);
+        const nv = new THREE.Vector3();
+        for (let i = 0; i < pos.count; i++) {
+          const nz = nrm.getZ(i);
+          if (Math.abs(nz) < 0.6) continue; // il bordo conserva la sua normale
+          const s = Math.sign(nz);
+          nv.set(s * (pos.getX(i) - cx) * k, s * (pos.getY(i) - cy) * k, s).normalize();
+          nrm.setXYZ(i, nv.x, nv.y, nv.z);
+        }
+        nrm.needsUpdate = true;
+      }
       o.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(pos.count * 3), 3));
       o.material = lensMat;
       o.renderOrder = 2;
@@ -589,8 +606,8 @@ export async function createGlassesFromGLB(url) {
     }
     metal.opacity = slotMat.opacity = solid;
     lensMat.opacity = 0.9 * lensVis * solid;
-    lensMat.envMapIntensity = 1.6 * lensVis * solid;
-    lensMat.clearcoat = lensVis * solid;
+    lensMat.envMapIntensity = 1.1 * lensVis * solid;
+    lensMat.clearcoat = 0.6 * lensVis * solid;
     const showLens = lensVis * solid > 0.01;
     lensMeshes.forEach((l) => { l.visible = showLens; });
     lineMat.opacity = drawAmt;

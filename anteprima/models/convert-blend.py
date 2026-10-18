@@ -127,7 +127,7 @@ slot = bpy.data.materials['Fessura']
 # --- alleggerisce lenti e minuteria (prima dei modificatori) ---
 for o in vl.objects:
     if o.type != 'MESH': continue
-    ratio = 0.04 if o.name.startswith('Lente') else 0.3 if o.name.startswith(('Chiodino', 'Ribattino', 'Anima')) else None
+    ratio = 0.08 if o.name.startswith('Lente') else 0.3 if o.name.startswith(('Chiodino', 'Ribattino', 'Anima')) else None
     if ratio:
         d = o.modifiers.new('Dec', 'DECIMATE'); d.ratio = ratio
         o.modifiers.move(len(o.modifiers) - 1, 0)
@@ -138,6 +138,11 @@ for o in vl.objects: o.select_set(False)
 for o in meshes: o.select_set(True)
 vl.objects.active = meshes[0]
 bpy.ops.object.convert(target='MESH')
+
+# lenti: shading liscio, così il riflesso è una fascia morbida e non a faccette
+for n in ['Lente_0', 'Lente_1']:
+    o = bpy.data.objects[n]; only(o)
+    bpy.ops.object.shade_smooth()
 
 # --- centra e ruota: frontale verso -Y (diventa +Z in glTF) ---
 fr = bpy.data.objects['Frontale']

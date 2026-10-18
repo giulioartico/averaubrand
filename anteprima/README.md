@@ -49,6 +49,7 @@ GitHub Pages è gratuito ma **non è pensato per un negozio online** (carrello e
 | Foto dell'artigiano | metti `images/artigiano.jpg` (verticale 4:5). Se il file manca, il riquadro non compare |
 | Foto vere dei modelli | in `index.html`, sull'`<article class="card">` aggiungi `data-photo="images/avana.jpg"`. Senza foto la scheda mostra il render 3D generato in automatico |
 | Colori degli occhiali 3D e delle lenti | `js/glasses.js`, oggetto `COLORWAYS` (Avana usa la texture del modello, le altre un colore pieno) |
+| Riflessi e luci | `js/studio.js` (softbox dello studio fotografico, in `createStudio`) e i materiali in `js/glasses.js` (`roughness` e `clearcoat` di ogni colore: più alti = più opachi e sfumati). Il file Blender non contiene luci, quindi lo studio è costruito qui |
 | Pose degli occhiali per ogni sezione | `js/main.js`, funzione `measure()` (valori `rotX`, `rotY`, `explode`, `fold`, `zoom`) |
 | Palette del marchio (4 colori) | `css/style.css`, inizio file (`:root`) e `js/main.js`, oggetto `COLORS` (i colori di sfondo che cambiano scorrendo) |
 | Logo e asterisco | `images/averau-logo.svg`, `images/averau-asterisco.svg` (vettoriali, prendono il colore del testo); favicon in `favicon.svg`, `favicon.ico`, `apple-touch-icon.png` |

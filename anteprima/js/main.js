@@ -3,6 +3,7 @@
 ------------------------------------------------------------------- */
 import * as THREE from '../vendor/three.bundle.min.js';
 import { createGlasses, createGlassesFromGLB, COLORWAYS, FRONT_WIDTH } from './glasses.js';
+import { createStudio } from './studio.js';
 
 const CONFIG = {
   // Modello Blender esportato (vedi models/convert-blend.py). null = modello di riserva in codice
@@ -263,20 +264,20 @@ if (!renderer) {
 async function init3D() {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.15;
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
   camera.position.set(0, 0, 6);
 
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.75;
+  scene.environment = pmrem.fromScene(createStudio(THREE), 0.07).texture;
+  scene.environmentIntensity = 1.6;
 
   // luce calda dell'ora dorata + controluce freddo dell'acqua
-  const key = new THREE.DirectionalLight('#fff0dc', 2.4);
+  const key = new THREE.DirectionalLight('#fff0dc', 1.4);
   key.position.set(-3, 3.5, 5);
-  const rim = new THREE.DirectionalLight('#5fb5c6', 2.4);
+  const rim = new THREE.DirectionalLight('#d8ecf0', 0.9);
   rim.position.set(4, 1.5, -4);
   const fill = new THREE.HemisphereLight('#e9e4d9', '#14263f', 0.6);
   scene.add(key, rim, fill);
@@ -402,14 +403,14 @@ async function renderCardImages() {
   r.setSize(w, h, false);
   r.outputColorSpace = THREE.SRGBColorSpace;
   r.toneMapping = THREE.ACESFilmicToneMapping;
-  r.toneMappingExposure = 1.08;
+  r.toneMappingExposure = 1.15;
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(r);
-  scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.8;
-  const key = new THREE.DirectionalLight('#fff0dc', 2.4);
+  scene.environment = pmrem.fromScene(createStudio(THREE), 0.07).texture;
+  scene.environmentIntensity = 1.6;
+  const key = new THREE.DirectionalLight('#fff0dc', 1.4);
   key.position.set(-3, 3.5, 5);
-  const rim = new THREE.DirectionalLight('#5fb5c6', 2.2);
+  const rim = new THREE.DirectionalLight('#d8ecf0', 0.9);
   rim.position.set(4, 1.5, -4);
   scene.add(key, rim, new THREE.HemisphereLight('#e9e4d9', '#14263f', 0.55));
   const camera = new THREE.PerspectiveCamera(26, w / h, 0.1, 50);
