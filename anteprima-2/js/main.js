@@ -197,7 +197,163 @@ function measure() {
     vh, slots, anchors, bgAnchors, trackTop, trackEnd,
     docH: document.documentElement.scrollHeight,
   };
+  buildSnaps();
 }
+
+/* ================= Scorrimento a tappe =================
+   Ogni swipe (o scatto della rotella) porta alla tappa successiva, invece di scorrere libero.
+   Tappe: l'inizio di ogni blocco, le 5 fasi dell'artigianato, il video centrato, la fine pagina.
+   Dove il testo è più lungo di uno schermo si aggiungono tappe intermedie, così non si salta nulla.
+   Durante lo swipe la pagina segue il dito; al rilascio va alla tappa successiva (o precedente)
+   con un'animazione morbida. Rotella, trackpad e tastiera fanno lo stesso, un passo per gesto. */
+let snapPts = [0];
+
+function buildSnaps() {
+  const sy = scrollY, vh = L.vh;
+  const maxS = L.docH - vh;
+  const barOff = $('#bar .bar-pill').getBoundingClientRect().bottom + 14;
+  const top = (el) => el.getBoundingClientRect().top + sy;
+  const pts = [0];
+  const at = (sel, off = barOff) => { const el = $(sel); if (el) pts.push(top(el) - off); };
+  at('#vision .vision-intro');
+  at('#vision .vision-text h2');
+  $$('#vision .vision-cards .tile').forEach((t) => pts.push(top(t) - barOff));
+  at('#timeline');
+  const living = $('#living');
+  pts.push(top(living) - (vh - living.offsetHeight) / 2);
+  at('#artigianato .artisan-intro', 0);
+  at('#artigianato .artisan-intro h2');
+  for (let k = 0; k < 5; k++) pts.push(L.trackTop + ((L.trackEnd - L.trackTop) * k) / 4);
+  at('#collezione', 0);
+  at('#collezione .picker');
+  at('#contatti', 0);
+  pts.push(maxS);
+
+  // ordina, tiene dentro la pagina, unisce le tappe troppo vicine
+  const sorted = pts.map((p) => clamp(Math.round(p), 0, maxS)).sort((a, b) => a - b);
+  const merged = [];
+  for (const p of sorted) if (!merged.length || p - merged[merged.length - 1] > vh * 0.3) merged.push(p);
+  // riempie i tratti più lunghi di uno schermo
+  const out = [];
+  merged.forEach((p, i) => {
+    out.push(p);
+    const next = merged[i + 1];
+    if (next === undefined) return;
+    const gap = next - p;
+    const n = Math.ceil(gap / (vh * 1.1)) - 1;
+    for (let j = 1; j <= n; j++) out.push(Math.round(p + (gap * j) / (n + 1)));
+  });
+
+  snapPts = out;
+}
+
+const snap = (() => {
+  let anim = 0, animating = false, cooldownUntil = 0, lastWheel = 0, wheelAcc = 0;
+  const now = () => performance.now();
+  const maxScroll = () => document.documentElement.scrollHeight - innerHeight;
+  const nearest = (y) => snapPts.reduce((b, p) => (Math.abs(p - y) < Math.abs(b - y) ? p : b), snapPts[0]);
+  const next = (y) => snapPts.find((p) => p > y + 2) ?? snapPts[snapPts.length - 1];
+  const prev = (y) => [...snapPts].reverse().find((p) => p < y - 2) ?? 0;
+  const blocked = () => document.body.classList.contains('menu-open');
+
+  function stop() { cancelAnimationFrame(anim); animating = false; }
+  function go(target) {
+    stop();
+    target = clamp(target, 0, maxScroll());
+    const from = scrollY, dist = target - from;
+    if (Math.abs(dist) < 1) return;
+    if (reduceMotion) { scrollTo({ top: target, behavior: 'instant' }); return; }
+    const dur = clamp(420 + (Math.abs(dist) / innerHeight) * 260, 420, 820);
+    const t0 = now();
+    animating = true;
+    const stepFn = () => {
+      const k = clamp((now() - t0) / dur);
+      const e = 1 - Math.pow(1 - k, 3); // ease-out
+      scrollTo({ top: from + dist * e, behavior: 'instant' });
+      if (k < 1) anim = requestAnimationFrame(stepFn);
+      else { animating = false; cooldownUntil = now() + 650; }
+    };
+    anim = requestAnimationFrame(stepFn);
+  }
+  const step = (dir) => go(dir > 0 ? next(scrollY) : prev(scrollY));
+
+  // --- tocco: la pagina segue il dito, poi va alla tappa
+  let t = null;
+  addEventListener('touchstart', (e) => {
+    if (blocked() || e.touches.length > 1) { t = null; return; }
+    stop();
+    const p = e.touches[0];
+    t = { x: p.clientX, y: p.clientY, s: scrollY, t: now(), dir: null, last: p.clientY, lastT: now(), v: 0 };
+  }, { passive: true });
+  addEventListener('touchmove', (e) => {
+    if (!t || e.touches.length > 1) return;
+    const p = e.touches[0];
+    const dx = p.clientX - t.x, dy = p.clientY - t.y;
+    if (!t.dir) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      // swipe orizzontale (carosello, linea del tempo): lo lascia al browser
+      t.dir = Math.abs(dy) > Math.abs(dx) ? 'y' : 'x';
+    }
+    if (t.dir !== 'y') return;
+    e.preventDefault();
+    const tn = now();
+    t.v = (p.clientY - t.last) / Math.max(1, tn - t.lastT);
+    t.last = p.clientY; t.lastT = tn;
+    scrollTo({ top: clamp(t.s - dy, 0, maxScroll()), behavior: 'instant' });
+  }, { passive: false });
+  addEventListener('touchend', () => {
+    if (!t || t.dir !== 'y') { t = null; return; }
+    const dy = t.last - t.y, v = t.v, s = t.s;
+    t = null;
+    if (dy < -40 || v < -0.4) go(next(s));
+    else if (dy > 40 || v > 0.4) go(prev(s));
+    else go(nearest(scrollY));
+  });
+  addEventListener('touchcancel', () => { if (t && t.dir === 'y') go(nearest(scrollY)); t = null; });
+
+  // --- rotella e trackpad: un passo per gesto (l'inerzia del trackpad non conta come nuovo gesto)
+  addEventListener('wheel', (e) => {
+    if (blocked() || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    if (e.target.closest?.('.menu')) return;
+    e.preventDefault();
+    const tn = now(), quiet = tn - lastWheel;
+    lastWheel = tn;
+    if (animating) return;
+    if (tn < cooldownUntil && quiet < 160) return;
+    if (quiet > 300) wheelAcc = 0;
+    wheelAcc += e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    if (Math.abs(wheelAcc) > 24) { step(Math.sign(wheelAcc)); wheelAcc = 0; }
+  }, { passive: false });
+
+  // --- tastiera
+  addEventListener('keydown', (e) => {
+    if (blocked() || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+    const k = e.key;
+    let dir = 0;
+    if (k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) dir = 1;
+    else if (k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey)) dir = -1;
+    else if (k === 'Home') { e.preventDefault(); go(0); return; }
+    else if (k === 'End') { e.preventDefault(); go(maxScroll()); return; }
+    if (!dir) return;
+    e.preventDefault();
+    step(dir);
+  });
+
+  // dopo un salto con i link del menu o trascinando la barra di scorrimento, si allinea alla tappa più vicina
+  let idle = 0;
+  addEventListener('scroll', () => {
+    if (animating || t) return;
+    clearTimeout(idle);
+    idle = setTimeout(() => {
+      if (animating || t || blocked()) return;
+      const n = nearest(scrollY);
+      if (Math.abs(n - scrollY) > 2) go(n);
+    }, 220);
+  }, { passive: true });
+
+  return { go, step };
+})();
 
 function slotAt(info, s) {
   let top;
