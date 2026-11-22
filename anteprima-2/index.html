@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Averau® — Occhiali da sole fatti a mano in Cadore</title>
+  <meta name="description" content="Averau disegna e realizza occhiali da sole in acetato, fatti interamente a mano da artigiani del Cadore, ai piedi del monte Averau.">
+  <meta name="theme-color" content="#14263f">
+  <meta name="color-scheme" content="dark light">
+  <link rel="canonical" href="https://averaubrand.com/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Averau® — more than just a pair of glasses.">
+  <meta property="og:description" content="Occhiali da sole fatti a mano in Cadore, ai piedi del monte Averau.">
+  <meta property="og:url" content="https://averaubrand.com/">
+  <meta property="og:image" content="https://averaubrand.com/immagine.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="modulepreload" href="vendor/three.bundle.min.js">
+  <link rel="preload" href="models/studio.hdr" as="fetch" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Averau",
+    "url": "https://averaubrand.com/",
+    "logo": "https://averaubrand.com/apple-touch-icon.png",
+    "foundingDate": "2020",
+    "sameAs": ["https://www.instagram.com/averaubrand/"]
+  }
+  </script>
+</head>
+<body>
+  <canvas id="stage3d" aria-hidden="true"></canvas>
+
+  <!-- barra di navigazione: capsula di vetro sospesa -->
+  <header class="bar" id="bar">
+    <div class="bar-pill glass">
+      <a class="wordmark" href="#home" aria-label="Averau, torna all'inizio"><span class="logo" aria-hidden="true"></span></a>
+      <nav class="bar-links" aria-label="Sezioni">
+        <a href="#vision">Vision</a>
+        <a href="#artigianato">Artigianato</a>
+        <a href="#collezione">Collezione</a>
+      </nav>
+      <a class="bar-cta" href="#contatti">Provali</a>
+      <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="menu"><span class="menu-icon" aria-hidden="true"></span><span class="menu-label">Menu</span></button>
+      <div class="progress" aria-hidden="true"><span id="progress"></span></div>
+    </div>
+  </header>
+
+  <nav class="menu glass" id="menu" aria-label="Sezioni" hidden>
+    <ol class="menu-list">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#vision">Vision</a></li>
+      <li><a href="#artigianato">Artigianato</a></li>
+      <li><a href="#collezione">Collezione</a></li>
+      <li><a href="#contatti">Contatti</a></li>
+    </ol>
+    <a class="menu-ig" href="https://www.instagram.com/averaubrand/" rel="noopener" target="_blank">Instagram @averaubrand</a>
+  </nav>
+
+  <main>
+    <!-- ============ HOME ============ -->
+    <section class="hero" id="home">
+      <p class="eyebrow">Fatti a mano in Cadore</p>
+      <div class="slot hero-slot" id="slot-hero">
+        <svg class="fallback-glasses" viewBox="0 0 140 60" aria-hidden="true">
+          <path d="M8 6h48l6 6v26l-10 12H18L6 38V12z M78 6h48l6 6v26l-10 12H88L76 38V12z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M60 14h18" stroke="currentColor" stroke-width="6"/>
+        </svg>
+      </div>
+      <div class="hero-copy">
+        <h1><span class="gradient-text">more than just a pair of glasses.</span></h1>
+        <p>Occhiali da sole in acetato, sagomati e rifiniti a mano ai piedi del monte Averau.</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="#collezione">Scopri la collezione</a>
+          <a class="btn btn-glass glass" href="#artigianato">Come nascono</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VISION ============ -->
+    <section class="vision" id="vision">
+      <div class="vision-intro">
+        <div class="slot vision-slot" id="slot-vision"></div>
+        <div class="vision-text">
+          <p class="eyebrow">Vision</p>
+          <h2>the Averau vision.</h2>
+          <p class="lead">Un oggetto fatto a mano non è mai identico a un altro. Per noi è questo il valore di un paio di occhiali.</p>
+          <div class="vision-cards">
+            <div class="tile glass">
+              <h3>Fatti a mano, non in serie.</h3>
+              <p>Una fresa a controllo numerico produce migliaia di montature identiche. Noi abbiamo scelto la strada opposta: ogni paio Averau viene sagomato e rifinito a mano, e conserva piccoli segni che lo rendono unico.</p>
+            </div>
+            <div class="tile glass">
+              <h3>Forme senza tempo.</h3>
+              <p>Disegniamo forme originali nel solco del grande design italiano. Un modo di vivere la montagna, il mare e la città. <span class="tag">#theAverauliving</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="story" id="timeline">
+        <h3 class="story-title">Com'è nato Averau</h3>
+        <ol class="timeline">
+          <li class="tile glass">
+            <span class="t-when">2020</span>
+            <h4>Un'idea in lockdown</h4>
+            <p>Tra una lezione a distanza e l'altra nasce l'idea di una linea di occhiali tutta nostra.</p>
+          </li>
+          <li class="tile glass">
+            <span class="t-when">2 mesi</span>
+            <h4>Il disegno</h4>
+            <p>Matematica e proporzioni auree per trovare una forma diversa da tutto ciò che c'era sul mercato.</p>
+          </li>
+          <li class="tile glass">
+            <span class="t-when">L'artigiano</span>
+            <h4>Osvaldo Montresor</h4>
+            <p>Dopo settimane di telefonate accetta di realizzarli interamente a mano. Il nome viene dalla montagna a pochi chilometri dal suo paese.</p>
+          </li>
+          <li class="tile glass">
+            <span class="t-when">Aprile 2021</span>
+            <h4>Il debutto</h4>
+            <p>Escono i primi occhiali Averau.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ THE AVERAU LIVING (video) ============ -->
+    <section class="living" id="living" aria-label="the Averau living">
+      <!-- Usa il video già presente nella cartella principale del sito (averaubrand.com/video.mp4) -->
+      <video class="living-media" id="living-video" autoplay muted loop playsinline preload="metadata" poster="poster-living.jpg">
+        <source src="/video.mp4" type="video/mp4">
+      </video>
+      <button class="video-toggle glass" id="video-toggle" type="button" aria-label="Metti in pausa il video">
+        <span class="i-pause" aria-hidden="true"></span>
+      </button>
+      <div class="living-copy glass">
+        <p class="living-title">the Averau living.</p>
+        <p class="living-sub">Averau dreaming in Cortina</p>
+      </div>
+    </section>
+
+    <!-- ============ REALIZZAZIONE ARTIGIANALE ============ -->
+    <section class="artisan" id="artigianato">
+      <div class="artisan-intro">
+        <p class="eyebrow">Artigianato</p>
+        <h2>the Artisan.</h2>
+        <p class="lead">In Cadore gli occhiali si fanno a mano da quasi centocinquant'anni. Il mestiere passa di padre in figlio e oggi sono in pochi a custodirlo.</p>
+        <p>Uno di loro è Osvaldo Montresor. Nel suo laboratorio, a pochi chilometri dal monte Averau, ogni montatura passa per le sue mani dall'inizio alla fine.</p>
+        <!-- Metti una foto in images/artigiano.jpg: se il file manca, il riquadro sparisce -->
+        <figure class="artisan-photo">
+          <img src="images/artigiano.jpg" alt="Osvaldo Montresor al lavoro nel suo laboratorio in Cadore" loading="lazy" onerror="this.parentElement.remove()">
+        </figure>
+      </div>
+
+      <div class="track" id="artisan-track">
+        <div class="stage" id="artisan-stage">
+          <div class="slot artisan-slot" id="slot-artisan"></div>
+          <div class="step-card glass">
+            <ol class="steps" id="steps">
+              <li class="step is-active">
+                <span class="step-n">Fase 1 di 5</span>
+                <h3>Il disegno</h3>
+                <p>Ogni modello nasce su carta, a partire dalle proporzioni auree. Prima di tagliare qualsiasi cosa, la forma deve essere giusta.</p>
+              </li>
+              <li class="step">
+                <span class="step-n">Fase 2 di 5</span>
+                <h3>La lastra</h3>
+                <p>Si parte da lastre di acetato di cellulosa, un materiale composto per l'85% da fibre di cotone: leggero, resistente, caldo al tatto.</p>
+              </li>
+              <li class="step">
+                <span class="step-n">Fase 3 di 5</span>
+                <h3>La sagomatura</h3>
+                <p>Frontale e aste vengono ricavati dalla lastra e sagomati a mano, un pezzo alla volta.</p>
+              </li>
+              <li class="step">
+                <span class="step-n">Fase 4 di 5</span>
+                <h3>La finitura</h3>
+                <p>Levigatura e lucidatura a mano danno all'acetato la sua profondità e la sua luce.</p>
+              </li>
+              <li class="step">
+                <span class="step-n">Fase 5 di 5</span>
+                <h3>Il montaggio</h3>
+                <p>Cerniere, aste e lenti prodotte da un'azienda specializzata del Cadore. Ogni paio viene montato e controllato a mano.</p>
+              </li>
+            </ol>
+            <div class="step-progress" aria-hidden="true"><span id="step-bar"></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PORTFOLIO PRODOTTI ============ -->
+    <section class="collection" id="collezione">
+      <header class="collection-head">
+        <p class="eyebrow">Collezione</p>
+        <h2>the Collection.</h2>
+        <p>Cinque colori di acetato, una sola regola: fatti a mano, uno alla volta.</p>
+      </header>
+      <div class="slot collection-slot" id="slot-collection"></div>
+
+      <!-- selettore colore, come sulle pagine prodotto Apple -->
+      <div class="picker glass" role="group" aria-label="Scegli il colore">
+        <span class="picker-name" id="color-name" aria-live="polite">Avana</span>
+        <div class="dots" id="dots"></div>
+      </div>
+
+      <!-- Per usare le vostre foto: aggiungi data-photo="images/avana.jpg" all'articolo -->
+      <div class="carousel" id="carousel" tabindex="0" aria-label="Modelli della collezione">
+        <article class="card glass" data-colorway="avana">
+          <div class="card-media"><img alt="Occhiali Averau in acetato Avana" data-render></div>
+          <h3>Avana</h3>
+          <p>Tartarugato scuro, con riflessi d'ambra. Lenti verdi.</p>
+        </article>
+        <article class="card glass" data-colorway="pece">
+          <div class="card-media"><img alt="Occhiali Averau in acetato Pece" data-render></div>
+          <h3>Pece</h3>
+          <p>Nero pieno e lucido. Lenti grigio fumo.</p>
+        </article>
+        <article class="card glass" data-colorway="ocra">
+          <div class="card-media"><img alt="Occhiali Averau in acetato Ocra" data-render></div>
+          <h3>Ocra</h3>
+          <p>Miele trasparente che trattiene la luce del tramonto. Lenti marroni.</p>
+        </article>
+        <article class="card glass" data-colorway="aria">
+          <div class="card-media"><img alt="Occhiali Averau in acetato Aria" data-render></div>
+          <h3>Aria</h3>
+          <p>Cristallo trasparente, quasi invisibile sul viso. Lenti verde bosco.</p>
+        </article>
+        <article class="card glass" data-colorway="marne">
+          <div class="card-media"><img alt="Occhiali Averau in acetato Marne" data-render></div>
+          <h3>Marne</h3>
+          <p>Grigio pietra opaco, come le rocce delle Dolomiti. Lenti grigio verde.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ CONTATTI ============ -->
+    <section class="visit" id="contatti">
+      <span class="mark visit-mark" aria-hidden="true"></span>
+      <h2>come and try Them.</h2>
+      <p>Scrivici per sapere dove provarli o per ordinare il tuo paio.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://ig.me/m/averaubrand" rel="noopener" target="_blank">Scrivici su Instagram</a>
+        <a class="btn btn-glass glass" href="https://www.instagram.com/averaubrand/" rel="noopener" target="_blank">Guarda il profilo</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-mark" role="img" aria-label="Averau"><span class="logo"></span></div>
+    <p>Fatti a mano in Cadore, Dolomiti.</p>
+    <p><a href="https://www.instagram.com/averaubrand/" rel="noopener" target="_blank">Instagram @averaubrand</a></p>
+    <!-- Dati legali obbligatori: inserisci ragione sociale e Partita IVA -->
+    <p class="legal">© <span id="year">2026</span> Averau</p>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
