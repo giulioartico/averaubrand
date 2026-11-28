@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Prova virtuale — Averau®</title>
+  <meta name="description" content="Prova gli occhiali Averau sul tuo viso, a grandezza reale.">
+  <meta name="theme-color" content="#14263f">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="modulepreload" href="vendor/three.tryon.min.js">
+  <link rel="stylesheet" href="css/prova.css">
+</head>
+<body class="is-intro">
+
+  <!-- barra: capsula di vetro -->
+  <header class="bar">
+    <div class="bar-pill glass">
+      <a class="wordmark" href="/" aria-label="Averau, torna al sito"><span class="logo" aria-hidden="true"></span></a>
+      <span class="bar-title">Prova virtuale</span>
+      <button class="bar-close" id="close" type="button" hidden>Chiudi</button>
+    </div>
+  </header>
+
+  <!-- 1. introduzione -->
+  <main class="intro" id="intro">
+    <span class="mark intro-mark" aria-hidden="true"></span>
+    <p class="eyebrow">Prova virtuale</p>
+    <h1>provali.<br>sul tuo viso.</h1>
+    <p class="lead">L'occhiale resta della sua <strong>misura reale</strong>, <span data-width>142</span> mm di larghezza: vedi subito se è della tua taglia, come davanti allo specchio.</p>
+
+    <div class="cta">
+      <button class="btn btn-primary" id="start" type="button">Accendi la fotocamera</button>
+      <label class="btn btn-glass glass" for="photo">Usa una foto</label>
+      <input class="sr-only" type="file" id="photo" accept="image/*">
+    </div>
+
+    <p class="error" id="error" role="alert" hidden></p>
+
+    <ul class="tips">
+      <li><span class="tip-n">1</span>Telefono all'altezza degli occhi, a un braccio di distanza.</li>
+      <li><span class="tip-n">2</span>Togli gli occhiali che porti e scopri la fronte.</li>
+      <li><span class="tip-n">3</span>Luce davanti a te, non alle spalle.</li>
+    </ul>
+
+    <p class="privacy">Tutto avviene sul tuo dispositivo: nessuna immagine viene inviata o salvata.</p>
+  </main>
+
+  <!-- 2. la prova -->
+  <section class="stage" id="stage" hidden aria-label="Prova virtuale">
+    <canvas id="view"></canvas>
+
+    <div class="status glass" id="status" aria-live="polite">
+      <svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle class="ring-fill" id="ring" cx="18" cy="18" r="15" pathLength="1"/></svg>
+      <span id="status-text">Preparo la prova…</span>
+    </div>
+
+    <div class="hud">
+      <p class="size-chip glass" id="size-chip"><span class="dot-ok" aria-hidden="true"></span>Grandezza reale · <span data-width>142</span> mm</p>
+      <div class="hud-row">
+        <div class="picker glass">
+          <span class="picker-name" id="cw-name">Avana</span>
+          <div class="dots" id="dots" role="group" aria-label="Colore"></div>
+        </div>
+        <button class="shutter" id="shutter" type="button" aria-label="Scatta una foto"><span></span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. la foto -->
+  <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-label="La tua foto">
+    <div class="sheet-card glass">
+      <img id="shot" alt="La tua foto con gli occhiali Averau">
+      <div class="sheet-actions">
+        <button class="btn btn-primary" id="share" type="button">Condividi</button>
+        <a class="btn btn-glass glass" id="save" download="averau-prova.jpg">Salva</a>
+      </div>
+      <p class="sheet-note">Ti piacciono? Mandaci la foto: ti diciamo dove provarli dal vivo.</p>
+      <div class="sheet-actions">
+        <a class="btn btn-glass glass" href="https://ig.me/m/averaubrand" target="_blank" rel="noopener">Scrivici su Instagram</a>
+        <button class="btn btn-text" id="again" type="button">Torna alla prova</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
