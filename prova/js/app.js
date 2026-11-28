@@ -162,7 +162,7 @@ $('#shutter').addEventListener('click', async () => {
 });
 $('#share').addEventListener('click', async () => {
   try {
-    await navigator.share({ files: [shotFile], title: 'Averau', text: `Averau ${MODELS[model].label} ${COLORWAYS[colorway].label} — averaubrand.com` });
+    await navigator.share({ files: [shotFile], title: 'Averau', text: `Averau ${MODELS[model].label} ${COLORWAYS[colorway].label} — provali anche tu: https://averaubrand.com/prova` });
   } catch { /* annullato */ }
 });
 $('#again').addEventListener('click', () => { sheet.hidden = true; });
