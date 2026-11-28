@@ -2,7 +2,7 @@
 
 Pagina: **averaubrand.com/prova/** (noindex, come le anteprime). Con `?modello=aviator&colore=ocra` parte già con quel modello e quel colore: utile per i link dalle schede della collezione.
 
-Il cliente accende la fotocamera (o carica una foto) e vede gli occhiali Averau sul proprio viso. Può scegliere il modello (Classico, Aviator) e il colore, scattare una foto, condividerla o mandarla su Instagram.
+Il cliente accende la fotocamera (o carica una foto) e vede gli occhiali Averau sul proprio viso. Può scegliere il modello (Wandering, Aviator) e il colore, scattare una foto, condividerla o mandarla su Instagram.
 
 **Più persone insieme**: la pagina riconosce fino a 4 visi nella stessa inquadratura; ognuno ha il suo paio, misurato sul proprio viso (in `CONFIG.maxFaces`).
 
@@ -40,14 +40,14 @@ La pagina usa automaticamente la copia sul sito, se c'è.
 `models/aviator.glb` viene dal file Rhino `AVERAU_AVIATOR_STAMPA_3D.stp` (frontale + 2 aste, in mm), convertito con gli script in `models/aviator-src/`:
 
 - `tess.py` legge lo STEP (OpenCASCADE, `pip install cadquery-ocp`) e lo trasforma in triangoli;
-- `convert_aviator.py` porta tutto nelle unità e negli assi del Classico, mette il perno delle aste sulla cerniera e **ricava le lenti dai fori del frontale** (il file di stampa non le contiene), con una leggera bombatura;
+- `convert_aviator.py` porta tutto nelle unità e negli assi del Wandering, mette il perno delle aste sulla cerniera e **ricava le lenti dai fori del frontale** (il file di stampa non le contiene), con una leggera bombatura;
 - `textures.py` genera il tartarugato (Avana) e il miele (Ocra), proiettati sul frontale e sulle aste.
 
 ```
 python3 models/aviator-src/convert_aviator.py AVERAU_AVIATOR_STAMPA_3D.stp - models/aviator.glb
 ```
 
-Pece, Aria e Marne usano gli stessi colori pieni del Classico. Il frontale è piatto e non ha naselli: appoggia sul naso col ponte, per questo sta un po' più lontano dagli occhi del Classico (`vertexCM` in `MODELS.aviator`).
+Pece, Aria e Marne usano gli stessi colori pieni del Wandering. Il frontale è piatto e non ha naselli: appoggia sul naso col ponte, per questo sta un po' più lontano dagli occhi del Wandering (`vertexCM` in `MODELS.aviator`).
 
 ## Cosa si può regolare
 
@@ -57,7 +57,8 @@ In `js/tryon.js`: per ogni modello in `MODELS`, per tutti in `CONFIG`.
 |---|---|
 | Altezza dell'occhiale sul viso | `MODELS.<modello>.pupilYmm` (mm: più alto = occhiale più in basso) |
 | Distanza dagli occhi | `MODELS.<modello>.vertexCM` |
-| Quanto sono scure le lenti | `CONFIG.lensBlock` |
+| Quanto sono scure le lenti | `CONFIG.lensBlock` (tutti), `MODELS.<modello>.lensBlock` (uno solo: il Wandering ha lenti un po' più chiare) |
+| Ombra dell'occhiale sul viso | `shadowMat.opacity`, `key.shadow.intensity`, `fill.shadow.intensity` |
 | Numero massimo di persone | `CONFIG.maxFaces` |
 | Inclinazione del frontale | `tiltDeg` |
 | Appoggio delle aste sull'orecchio | `earY`, `earZ`, `headHalfW` |
@@ -72,7 +73,7 @@ Colori e lenti: oggetto `COLORWAYS` in `js/tryon.js`, con gli stessi valori di `
 - `js/face-geometry.js` — volto medio di MediaPipe (468 punti), usato come maschera invisibile.
 - `vendor/three.tryon.min.js` — three.js r186 (MIT), con i pezzi che servono alla prova.
 - `vendor/mediapipe/` — MediaPipe Tasks Vision 1.2.3 (Apache 2.0).
-- `models/` — Classico e studio (copie dall'anteprima 3: la cartella funziona da sola anche se le anteprime si spostano), Aviator e relative texture.
+- `models/` — Wandering e studio (copie dall'anteprima 3: la cartella funziona da sola anche se le anteprime si spostano), Aviator e relative texture.
 
 ## Requisiti
 

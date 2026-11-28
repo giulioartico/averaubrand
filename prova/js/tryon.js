@@ -52,11 +52,13 @@ export const CONFIG = {
    lensBackMM: profondità della lente davanti alla pupilla (mm, nel modello)
    vertexCM: distanza lente-occhio (cm del volto medio)
    templeDir: direzione dell'asta destra nel modello (serve per orientarla verso l'orecchio)
+   lensBlock: (facoltativo) quanto è scura la lente di questo modello, se diversa da CONFIG.lensBlock
    tex(colore, pezzo): texture per quel colore ('baked' = quella dentro al .glb)                */
 export const MODELS = {
-  classico: {
-    label: 'Classico', glb: here('../models/averau.glb'),
+  wandering: {
+    label: 'Wandering', glb: here('../models/averau.glb'),
     pupilYmm: 1.0, lensBackMM: 2.24, vertexCM: 1.25,
+    lensBlock: [0.6, 0.34],   // lente un po' più chiara degli altri modelli
     templeDir: [0.003, -0.007, -0.091], ao: true,
     tex: (cw, part) => (cw === 'avana' ? 'baked' : cw === 'ocra' ? `ocra_${part}.jpg` : null),
   },
@@ -130,7 +132,7 @@ const median = (a) => { const s = [...a].sort((x, y) => x - y); return s.length 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /* =================================================================== */
-export async function createTryOn({ canvas, onStatus = () => {}, onCalibrated = () => {}, model = 'classico', colorway = 'avana' }) {
+export async function createTryOn({ canvas, onStatus = () => {}, onCalibrated = () => {}, model = 'wandering', colorway = 'avana' }) {
   /* ---------- renderer e scena ---------- */
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(1); // la risoluzione la decidiamo noi (= quella della fotocamera)
@@ -164,16 +166,16 @@ export async function createTryOn({ canvas, onStatus = () => {}, onCalibrated = 
   const shadowFaceGeo = inset(faceGeo, -0.05); // superficie che riceve le ombre
   const sphereGeo = new THREE.SphereGeometry(1, 32, 24);
   const occMat = new THREE.MeshBasicMaterial({ colorWrite: false });
-  const shadowMat = new THREE.ShadowMaterial({ color: '#1c0d05', opacity: 0.62, depthWrite: false });
+  const shadowMat = new THREE.ShadowMaterial({ color: '#1c0d05', opacity: 0.42, depthWrite: false });
   shadowMat.polygonOffset = true; shadowMat.polygonOffsetFactor = -2; shadowMat.polygonOffsetUnits = -2;
 
   /* ---------- luci (ombre sui visi) ---------- */
   const key = new THREE.DirectionalLight('#fff4e8', 0.7);   // dall'alto: ombra netta su zigomi e naso
-  key.castShadow = true; key.shadow.intensity = 0.55; key.shadow.mapSize.set(1024, 1024);
-  key.shadow.radius = 4; key.shadow.bias = -0.0006; key.shadow.normalBias = 0.04;
+  key.castShadow = true; key.shadow.intensity = 0.42; key.shadow.mapSize.set(1024, 1024);
+  key.shadow.radius = 6; key.shadow.bias = -0.0006; key.shadow.normalBias = 0.04;
   const fill = new THREE.DirectionalLight('#ffffff', 0.25);  // frontale morbida: alone attorno alla montatura
-  fill.castShadow = true; fill.shadow.intensity = 0.4; fill.shadow.mapSize.set(512, 512);
-  fill.shadow.radius = 9; fill.shadow.bias = -0.0008; fill.shadow.normalBias = 0.05;
+  fill.castShadow = true; fill.shadow.intensity = 0.28; fill.shadow.mapSize.set(512, 512);
+  fill.shadow.radius = 11; fill.shadow.bias = -0.0008; fill.shadow.normalBias = 0.05;
   for (const l of [key, fill]) {
     const c = l.shadow.camera;
     c.left = c.bottom = -11; c.right = c.top = 11; c.near = 1; c.far = 220;
@@ -183,7 +185,7 @@ export async function createTryOn({ canvas, onStatus = () => {}, onCalibrated = 
   /* ---------- modelli (caricati una volta, poi copiati per ogni viso) ---------- */
   const kits = new Map();
   const kitOf = (name) => { if (!kits.has(name)) kits.set(name, loadGlasses(name)); return kits.get(name); };
-  let modelName = MODELS[model] ? model : 'classico';
+  let modelName = MODELS[model] ? model : 'wandering';
   let cwName = COLORWAYS[colorway] ? colorway : 'avana';
   let kit = await kitOf(modelName);
   kit.setColorway(cwName);
@@ -737,7 +739,7 @@ async function loadGlasses(name) {
   function setLensTint([top, bottom]) {
     const hue = (hex) => { const c = new THREE.Color(hex); c.convertLinearToSRGB(); const m = Math.max(c.r, c.g, c.b) || 1; return [c.r / m, c.g / m, c.b / m]; };
     const a = hue(top), b = hue(bottom), col = new THREE.Color();
-    const [kTop, kBottom] = CONFIG.lensBlock;
+    const [kTop, kBottom] = cfg.lensBlock || CONFIG.lensBlock;
     for (const l of lensMeshes) {
       const gy = l.geometry.attributes.gy, ca = l.geometry.attributes.color;
       for (let i = 0; i < gy.count; i++) {

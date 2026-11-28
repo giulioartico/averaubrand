@@ -13,7 +13,8 @@ const params = new URLSearchParams(location.search);
 let colorway = params.get('colore');
 if (!COLORWAYS[colorway]) colorway = 'avana';
 let model = params.get('modello');
-if (!MODELS[model]) model = 'classico';
+if (model === 'classico') model = 'wandering'; // vecchi link
+if (!MODELS[model]) model = 'wandering';
 
 /* ---------- selettore del modello ---------- */
 const modelsEl = $('#models');
