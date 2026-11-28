@@ -1,5 +1,5 @@
 /* Averau — prova virtuale: interfaccia (introduzione, prova, foto) */
-import { createTryOn, COLORWAYS } from './tryon.js';
+import { createTryOn, COLORWAYS, MODELS } from './tryon.js';
 
 const $ = (s) => document.querySelector(s);
 const intro = $('#intro'), stage = $('#stage'), sheet = $('#sheet');
@@ -8,9 +8,32 @@ const chip = $('#size-chip'), errorEl = $('#error'), closeBtn = $('#close');
 
 let tryon = null, enginePromise = null;
 
-/* ---------- colore iniziale: ?colore=ocra (utile dai link della collezione) ---------- */
-let colorway = new URLSearchParams(location.search).get('colore');
+/* ---------- modello e colore iniziali: ?modello=aviator&colore=ocra (utile dai link della collezione) ---------- */
+const params = new URLSearchParams(location.search);
+let colorway = params.get('colore');
 if (!COLORWAYS[colorway]) colorway = 'avana';
+let model = params.get('modello');
+if (!MODELS[model]) model = 'classico';
+
+/* ---------- selettore del modello ---------- */
+const modelsEl = $('#models');
+for (const [key, m] of Object.entries(MODELS)) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = m.label;
+  b.dataset.model = key;
+  b.addEventListener('click', () => pickModel(key));
+  modelsEl.append(b);
+}
+async function pickModel(key) {
+  model = key;
+  modelsEl.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.model === key)));
+  if (!tryon) return;
+  await tryon.setModel(key);
+  showWidth(tryon.frameWidthMM);
+}
+const showWidth = (mm) => document.querySelectorAll('[data-width]').forEach((el) => { el.textContent = mm; });
+pickModel(model);
 
 /* ---------- selettore colore a pallini, come nella collezione ---------- */
 const dots = $('#dots');
@@ -41,25 +64,24 @@ function status(kind, progress = 0) {
   ring.style.strokeDashoffset = String(1 - progress);
   if (kind === 'loading') statusText.textContent = 'Preparo la prova…';
   if (kind === 'noface') { statusText.textContent = 'Inquadra il viso'; chip.classList.remove('is-on'); }
-  if (kind === 'calibrating') statusText.textContent = 'Guarda dritto nella fotocamera';
+  if (kind === 'calibrating') { statusText.textContent = 'Guarda dritto nella fotocamera'; chip.classList.remove('is-on'); }
+  if (kind === 'tracking') chip.classList.add('is-on');
   if (kind === 'note') { statusText.textContent = progress; ring.style.strokeDashoffset = '0'; hideTimer = setTimeout(() => statusEl.classList.add('is-hidden'), 4000); }
 }
 
 /* ---------- motore (creato al primo uso) ---------- */
 function engine() {
   enginePromise ||= createTryOn({
-    canvas: $('#view'),
+    canvas: $('#view'), model, colorway,
     onStatus: status,
     onCalibrated: ({ measured }) => {
-      chip.classList.add('is-on');
       if (!measured) status('note', 'Misura media: guarda dritto per quella del tuo viso');
     },
   }).then((t) => {
     tryon = t;
     window.averauTryOn = t; // per il debug dalla console
-    document.querySelectorAll('[data-width]').forEach((el) => { el.textContent = t.frameWidthMM; });
     t.setColorway(colorway);
-    return t;
+    return t.setModel(model).then(() => { showWidth(t.frameWidthMM); return t; });
   });
   return enginePromise;
 }
@@ -130,7 +152,7 @@ $('#shutter').addEventListener('click', async () => {
   if (!blob) return;
   if (shotUrl) URL.revokeObjectURL(shotUrl);
   shotUrl = URL.createObjectURL(blob);
-  shotFile = new File([blob], `averau-${colorway}.jpg`, { type: 'image/jpeg' });
+  shotFile = new File([blob], `averau-${model}-${colorway}.jpg`, { type: 'image/jpeg' });
   $('#shot').src = shotUrl;
   $('#save').href = shotUrl;
   $('#save').download = shotFile.name;
@@ -139,7 +161,7 @@ $('#shutter').addEventListener('click', async () => {
 });
 $('#share').addEventListener('click', async () => {
   try {
-    await navigator.share({ files: [shotFile], title: 'Averau', text: `Il mio Averau ${COLORWAYS[colorway].label} — averaubrand.com` });
+    await navigator.share({ files: [shotFile], title: 'Averau', text: `Averau ${MODELS[model].label} ${COLORWAYS[colorway].label} — averaubrand.com` });
   } catch { /* annullato */ }
 });
 $('#again').addEventListener('click', () => { sheet.hidden = true; });

@@ -257,6 +257,21 @@ button { font: inherit; letter-spacing: inherit; color: inherit; }
 .size-chip.is-on { opacity: 1; transform: none; }
 .dot-ok { width: 7px; height: 7px; border-radius: 50%; background: #7fd0a1; box-shadow: 0 0 8px #7fd0a1; }
 .hud-row { display: flex; align-items: center; gap: 12px; }
+/* selettore del modello: capsula a due segmenti */
+.models { display: flex; padding: 4px; border-radius: var(--pill); gap: 2px; }
+.models button {
+  min-width: 96px;
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--pill);
+  background: transparent;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.25s var(--ease), color 0.25s var(--ease);
+}
+.models button[aria-pressed="true"] { background: var(--dolomia); color: var(--notte); }
 .picker {
   display: flex;
   align-items: center;
