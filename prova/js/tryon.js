@@ -75,9 +75,8 @@ export const MODELS = {
 export const COLORWAYS = {
   avana: { label: 'Avana', color: '#ffffff', roughness: 0.32, clearcoat: 0.55, glow: 0.22, opacity: 1, lens: ['#0c1710', '#4a6650'], swatch: '#4a2a12' },
   pece:  { label: 'Pece', color: '#0b0b0b', roughness: 0.26, clearcoat: 0.7, opacity: 1, lens: ['#0e1111', '#4b5150'], swatch: '#121212' },
-  ocra:  { label: 'Ocra', color: '#ffffff', roughness: 0.28, clearcoat: 0.6, glow: 0.35, opacity: 0.92, lens: ['#3a2312', '#a8743e'], swatch: '#c48a35' },
-  aria:  { label: 'Aria', color: '#d7ddda', roughness: 0.12, clearcoat: 0.8, opacity: 0.42, lens: ['#18241c', '#5b6f57'], swatch: '#c9d1ce' },
-  marne: { label: 'Marne', color: '#5c554d', roughness: 0.55, clearcoat: 0.12, opacity: 1, lens: ['#1b2320', '#58635d'], swatch: '#857d72' },
+  // rosso traslucido sabbiato (dic. 2026): superficie opaca, senza velo lucido, la luce passa e fa brillare i bordi; lenti rosate
+  enrosadira: { label: 'Enrosadira', color: '#4a0509', roughness: 0.64, clearcoat: 0, coatRoughness: 0.6, glow: 0.07, glowColor: '#9a0c13', opacity: 0.9, lens: ['#3b1a17', '#b0706a'], swatch: '#9b1b20' },
 };
 
 /* ---------- Punti del volto (indici MediaPipe) ---------- */
@@ -728,7 +727,10 @@ async function loadGlasses(name) {
   function refreshColors() {
     for (const a of acetates) {
       a.mat.color.copy(a.base).multiply(ambient);
-      a.mat.emissiveIntensity = a.mat.map ? (cw.glow || 0) * expo : 0;
+      // bagliore interno: con la texture è "colorato" dalla texture, sul rosso viene dal colore stesso
+      if (a.mat.map) { a.mat.emissive.set('#ffffff'); a.mat.emissiveIntensity = (cw.glow || 0) * expo; }
+      else if (cw.glowColor) { a.mat.emissive.set(cw.glowColor); a.mat.emissiveIntensity = (cw.glow || 0) * expo; }
+      else a.mat.emissiveIntensity = 0;
     }
     glossMat.envMapIntensity = 0.9 * expo;
   }
@@ -764,6 +766,7 @@ async function loadGlasses(name) {
       a.base.set(map ? '#ffffff' : cw.color);
       a.mat.roughness = cw.roughness;
       a.mat.clearcoat = cw.clearcoat;
+      a.mat.clearcoatRoughness = cw.coatRoughness ?? 0.08;
       const transparent = cw.opacity < 1;
       if (a.mat.transparent !== transparent) { a.mat.transparent = transparent; a.mat.needsUpdate = true; }
       a.mat.opacity = cw.opacity;

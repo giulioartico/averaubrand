@@ -8,7 +8,7 @@ const chip = $('#size-chip'), errorEl = $('#error'), closeBtn = $('#close');
 
 let tryon = null, enginePromise = null;
 
-/* ---------- modello e colore iniziali: ?modello=aviator&colore=ocra (utile dai link della collezione) ---------- */
+/* ---------- modello e colore iniziali: ?modello=aviator&colore=enrosadira (utile dai link della collezione) ---------- */
 const params = new URLSearchParams(location.search);
 let colorway = params.get('colore');
 if (!COLORWAYS[colorway]) colorway = 'avana';
