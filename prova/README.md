@@ -1,6 +1,6 @@
 # Averau — prova virtuale
 
-Pagina: **averaubrand.com/prova/** (noindex, come le anteprime). Con `?modello=aviator&colore=ocra` parte già con quel modello e quel colore: utile per i link dalle schede della collezione.
+Pagina: **averaubrand.com/prova/** (noindex, come le anteprime). Con `?modello=aviator&colore=enrosadira` parte già con quel modello e quel colore: utile per i link dalle schede della collezione.
 
 Il cliente accende la fotocamera (o carica una foto) e vede gli occhiali Averau sul proprio viso. Può scegliere il modello (Wandering, Aviator) e il colore, scattare una foto, condividerla o mandarla su Instagram.
 
@@ -41,13 +41,13 @@ La pagina usa automaticamente la copia sul sito, se c'è.
 
 - `tess.py` legge lo STEP (OpenCASCADE, `pip install cadquery-ocp`) e lo trasforma in triangoli;
 - `convert_aviator.py` porta tutto nelle unità e negli assi del Wandering, mette il perno delle aste sulla cerniera e **ricava le lenti dai fori del frontale** (il file di stampa non le contiene), con una leggera bombatura;
-- `textures.py` genera il tartarugato (Avana) e il miele (Ocra), proiettati sul frontale e sulle aste.
+- `textures.py` genera il tartarugato (Avana), proiettato sul frontale e sulle aste (genera anche il miele della vecchia Ocra, non più usato).
 
 ```
 python3 models/aviator-src/convert_aviator.py AVERAU_AVIATOR_STAMPA_3D.stp - models/aviator.glb
 ```
 
-Pece, Aria e Marne usano gli stessi colori pieni del Wandering. Il frontale è piatto e non ha naselli: appoggia sul naso col ponte, per questo sta un po' più lontano dagli occhi del Wandering (`vertexCM` in `MODELS.aviator`).
+Colori disponibili (dic. 2026): Avana, Pece ed Enrosadira (rosso traslucido satinato), uguali per i due modelli. Il frontale è piatto e non ha naselli: appoggia sul naso col ponte, per questo sta un po' più lontano dagli occhi del Wandering (`vertexCM` in `MODELS.aviator`).
 
 ## Cosa si può regolare
 
